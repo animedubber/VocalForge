@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(203, 39%, 17%);
+  --muted: hsl(210, 8%, 95%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(203, 39%, 17%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(203, 39%, 17%);
+  --border: hsl(214, 12%, 88%);
+  --input: hsl(214, 12%, 88%);
+  --primary: hsl(203, 39%, 17%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(204, 82%, 55%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(4, 76%, 56%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(4, 76%, 56%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --success: hsl(142, 63%, 41%);
+  --success-foreground: hsl(0, 0%, 100%);
+  --warning: hsl(36, 88%, 49%);
+  --warning-foreground: hsl(0, 0%, 100%);
+  --light-bg: hsl(210, 8%, 95%);
+  --ring: hsl(203, 39%, 17%);
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(203, 39%, 17%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(204, 82%, 55%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(4, 76%, 56%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(4, 76%, 56%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --success: hsl(142, 63%, 41%);
+  --success-foreground: hsl(0, 0%, 100%);
+  --warning: hsl(36, 88%, 49%);
+  --warning-foreground: hsl(0, 0%, 100%);
+  --light-bg: hsl(240, 3.7%, 15.9%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased text-foreground;
+    background-color: hsl(var(--light-bg));
+    font-family: 'Roboto', 'Open Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer components {
+  .audio-slider {
+    @apply appearance-none bg-gray-200 h-2 rounded-lg cursor-pointer;
+    background: linear-gradient(to right, hsl(204, 82%, 55%) 0%, hsl(204, 82%, 55%) var(--value, 50%), hsl(214, 12%, 75%) var(--value, 50%), hsl(214, 12%, 75%) 100%);
+  }
+  
+  .audio-slider::-webkit-slider-thumb {
+    @apply appearance-none w-4 h-4 bg-white border-2 border-secondary rounded-full cursor-pointer shadow-lg;
+  }
+  
+  .audio-slider::-moz-range-thumb {
+    @apply w-4 h-4 bg-white border-2 border-secondary rounded-full cursor-pointer shadow-lg;
+    border: 2px solid hsl(204, 82%, 55%);
+  }
+
+  .waveform-bar {
+    @apply bg-success rounded-sm transition-all duration-75;
+    animation: waveform 2s ease-in-out infinite alternate;
+  }
+  
+  .waveform-bar.warning {
+    @apply bg-warning;
+  }
+  
+  .waveform-bar.secondary {
+    @apply bg-secondary;
+  }
+
+  @keyframes waveform {
+    0% { height: 4px; }
+    100% { height: 24px; }
+  }
+
+  .recording-pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .effect-btn {
+    @apply px-4 py-3 rounded-lg transition-all duration-200 text-center border-2;
+  }
+  
+  .effect-btn:not(.selected) {
+    @apply bg-gray-100 hover:bg-secondary hover:text-white border-gray-200 hover:border-secondary;
+  }
+  
+  .effect-btn.selected {
+    @apply bg-secondary text-white border-secondary;
+  }
+}
