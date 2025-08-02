@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import RangeSlider from "@/components/ui/range-slider";
+import VoiceModelManager from "@/components/ui/voice-model-manager";
 import { useMicrophone } from "@/hooks/use-microphone";
 import { useAudioContext } from "@/hooks/use-audio-context";
 import { useAudioEffects } from "@/hooks/use-audio-effects";
@@ -29,10 +30,19 @@ import {
   ChevronsUp,
   Bot,
   Gauge,
-  Filter
+  Filter,
+  Mic2
 } from "lucide-react";
 
-type EffectType = 'none' | 'pitch' | 'reverb' | 'robot' | 'speed' | 'filter';
+type EffectType = 'none' | 'pitch' | 'reverb' | 'robot' | 'speed' | 'filter' | 'voice-model';
+
+interface VoiceModel {
+  id: string;
+  name: string;
+  url: string;
+  isActive: boolean;
+  dateAdded: Date;
+}
 
 interface EffectParams {
   intensity: number;
@@ -57,6 +67,7 @@ export default function VoiceFXStudio() {
   const [audioQuality, setAudioQuality] = useState('48000');
   const [showError, setShowError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [selectedVoiceModel, setSelectedVoiceModel] = useState<VoiceModel | null>(null);
 
   const { 
     hasPermission, 
@@ -132,6 +143,8 @@ export default function VoiceFXStudio() {
       setEffectParams({ intensity: 100, rate: 1, mix: 100 });
     } else if (effect === 'filter') {
       setEffectParams({ intensity: 50, rate: 1000, mix: 70, frequency: 1000 });
+    } else if (effect === 'voice-model') {
+      setEffectParams({ intensity: 80, rate: 50, mix: 90 });
     }
   };
 
@@ -151,7 +164,8 @@ export default function VoiceFXStudio() {
       'reverb': ChevronsUp,
       'robot': Bot,
       'speed': Gauge,
-      'filter': Filter
+      'filter': Filter,
+      'voice-model': Mic2
     };
     return iconMap[effect];
   };
@@ -161,7 +175,11 @@ export default function VoiceFXStudio() {
       return "Microphone access required. Click 'Request Microphone Access' to begin.";
     }
     if (isProcessing) {
-      return `Processing audio with ${selectedEffect === 'none' ? 'no effects' : selectedEffect + ' effect'}. Latency: ${latency}ms`;
+      const effectName = selectedEffect === 'none' ? 'no effects' : 
+                        selectedEffect === 'voice-model' && selectedVoiceModel ? 
+                        `${selectedVoiceModel.name} voice model` : 
+                        selectedEffect + ' effect';
+      return `Processing audio with ${effectName}. Latency: ${latency}ms`;
     }
     return "Ready to process audio. Click 'START PROCESSING' to begin.";
   };
@@ -333,14 +351,15 @@ export default function VoiceFXStudio() {
             {/* Effect Selection */}
             <div className="mb-8">
               <label className="block text-sm font-medium mb-3">Select Effect</label>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
                 {[
                   { type: 'none' as const, label: 'None', icon: X },
                   { type: 'pitch' as const, label: 'Pitch Shift', icon: Music },
                   { type: 'reverb' as const, label: 'Reverb', icon: ChevronsUp },
                   { type: 'robot' as const, label: 'Robot', icon: Bot },
                   { type: 'speed' as const, label: 'Speed', icon: Gauge },
-                  { type: 'filter' as const, label: 'Filter', icon: Filter }
+                  { type: 'filter' as const, label: 'Filter', icon: Filter },
+                  { type: 'voice-model' as const, label: 'Voice Model', icon: Mic2 }
                 ].map(({ type, label, icon: Icon }) => (
                   <Button
                     key={type}
@@ -358,7 +377,7 @@ export default function VoiceFXStudio() {
             </div>
 
             {/* Effect Parameters */}
-            {selectedEffect !== 'none' && (
+            {selectedEffect !== 'none' && selectedEffect !== 'voice-model' && (
               <div className="space-y-6">
                 <Separator />
                 <div>
@@ -515,6 +534,14 @@ export default function VoiceFXStudio() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Voice Model Manager - Only show when voice-model effect is selected */}
+        {selectedEffect === 'voice-model' && (
+          <VoiceModelManager 
+            onSelectModel={setSelectedVoiceModel}
+            selectedModel={selectedVoiceModel}
+          />
+        )}
 
         {/* Error Handling */}
         {showError && (

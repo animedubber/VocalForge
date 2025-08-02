@@ -8,8 +8,16 @@ export interface AudioSettings {
   deviceId: string;
 }
 
+export interface VoiceModel {
+  id: string;
+  name: string;
+  url: string;
+  isActive: boolean;
+  dateAdded: Date;
+}
+
 export interface EffectSettings {
-  type: 'none' | 'pitch' | 'reverb' | 'robot' | 'speed' | 'filter';
+  type: 'none' | 'pitch' | 'reverb' | 'robot' | 'speed' | 'filter' | 'voice-model';
   parameters: {
     intensity: number;
     rate: number;
@@ -17,6 +25,7 @@ export interface EffectSettings {
     frequency?: number;
     depth?: number;
   };
+  voiceModel?: VoiceModel;
 }
 
 export interface SessionState {

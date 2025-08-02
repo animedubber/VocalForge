@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 
-type EffectType = 'none' | 'pitch' | 'reverb' | 'robot' | 'speed' | 'filter';
+type EffectType = 'none' | 'pitch' | 'reverb' | 'robot' | 'speed' | 'filter' | 'voice-model';
 
 interface EffectParams {
   intensity: number;
