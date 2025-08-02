@@ -1,0 +1,30 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="240" fill="#2C3E50" stroke="#3498DB" stroke-width="8"/>
+  
+  <!-- Microphone body -->
+  <rect x="220" y="180" width="72" height="120" rx="36" fill="#3498DB"/>
+  
+  <!-- Microphone grille lines -->
+  <line x1="240" y1="200" x2="272" y2="200" stroke="#2C3E50" stroke-width="3"/>
+  <line x1="240" y1="220" x2="272" y2="220" stroke="#2C3E50" stroke-width="3"/>
+  <line x1="240" y1="240" x2="272" y2="240" stroke="#2C3E50" stroke-width="3"/>
+  <line x1="240" y1="260" x2="272" y2="260" stroke="#2C3E50" stroke-width="3"/>
+  <line x1="240" y1="280" x2="272" y2="280" stroke="#2C3E50" stroke-width="3"/>
+  
+  <!-- Microphone stand -->
+  <line x1="256" y1="300" x2="256" y2="360" stroke="#3498DB" stroke-width="8"/>
+  <line x1="220" y1="360" x2="292" y2="360" stroke="#3498DB" stroke-width="8"/>
+  
+  <!-- Sound waves -->
+  <path d="M 320 200 Q 340 220 320 240" stroke="#E74C3C" stroke-width="4" fill="none"/>
+  <path d="M 330 180 Q 360 220 330 260" stroke="#E74C3C" stroke-width="3" fill="none"/>
+  <path d="M 340 160 Q 380 220 340 280" stroke="#E74C3C" stroke-width="2" fill="none"/>
+  
+  <path d="M 192 200 Q 172 220 192 240" stroke="#E74C3C" stroke-width="4" fill="none"/>
+  <path d="M 182 180 Q 152 220 182 260" stroke="#E74C3C" stroke-width="3" fill="none"/>
+  <path d="M 172 160 Q 132 220 172 280" stroke="#E74C3C" stroke-width="2" fill="none"/>
+  
+  <!-- VFX Text -->
+  <text x="256" y="420" text-anchor="middle" fill="#3498DB" font-family="Arial, sans-serif" font-size="36" font-weight="bold">VFX</text>
+</svg>
