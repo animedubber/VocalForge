@@ -2,7 +2,7 @@
 
 ## Overview
 
-VoiceFX Studio is a real-time voice effects application built with React and Express. The application provides live audio processing capabilities, allowing users to apply various effects to their voice input such as pitch shifting, reverb, robot effects, speed modulation, and filtering. All audio processing happens client-side using the Web Audio API, providing low-latency real-time effects.
+VoiceFX Studio is a real-time voice effects application built with React and Express. The application provides live audio processing capabilities, allowing users to apply various effects to their voice input such as pitch shifting, reverb, robot effects, speed modulation, filtering, and custom voice models. Users can manage up to 500 voice models by copying and pasting voice model URLs. All audio processing happens client-side using the Web Audio API, providing low-latency real-time effects.
 
 ## User Preferences
 
@@ -19,7 +19,8 @@ Preferred communication style: Simple, everyday language.
 
 ### Audio Processing Pipeline
 - **Real-time Processing**: Web Audio API for low-latency audio manipulation
-- **Effect Chain**: Modular audio effect system supporting multiple simultaneous effects
+- **Effect Chain**: Modular audio effect system supporting multiple simultaneous effects including voice models
+- **Voice Model Integration**: Support for up to 500 custom voice models with URL-based management
 - **Audio Visualization**: Canvas-based waveform display and level meters
 - **Device Management**: MediaDevices API for microphone selection and permissions
 
@@ -34,6 +35,7 @@ Preferred communication style: Simple, everyday language.
 - **Database Provider**: Neon Database (serverless PostgreSQL)
 - **Schema Management**: Drizzle migrations for database version control
 - **Storage Interface**: Abstracted storage layer with in-memory fallback for development
+- **Voice Model Storage**: In-memory storage for voice model metadata (name, URL, selection state)
 
 ### Development Experience
 - **Type Safety**: Full TypeScript coverage across client, server, and shared modules
