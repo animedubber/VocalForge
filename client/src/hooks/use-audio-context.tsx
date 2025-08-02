@@ -5,6 +5,7 @@ export function useAudioContext() {
   const [isProcessing, setIsProcessing] = useState(false);
   const streamRef = useRef<MediaStream | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const effectChainRef = useRef<AudioNode | null>(null);
 
   const startProcessing = useCallback(async (deviceId?: string) => {
     try {
@@ -28,14 +29,6 @@ export function useAudioContext() {
       // Create audio source
       const source = context.createMediaStreamSource(stream);
       sourceRef.current = source;
-
-      // Create gain node for output
-      const gainNode = context.createGain();
-      gainNode.gain.value = 0.8;
-
-      // Connect source to gain to destination
-      source.connect(gainNode);
-      gainNode.connect(context.destination);
 
       setAudioContext(context);
       setIsProcessing(true);
@@ -64,10 +57,30 @@ export function useAudioContext() {
     setIsProcessing(false);
   }, [audioContext]);
 
+  const connectEffectChain = useCallback((effectChain: AudioNode) => {
+    if (sourceRef.current && audioContext) {
+      // Disconnect existing connections
+      try {
+        sourceRef.current.disconnect();
+        if (effectChainRef.current) {
+          effectChainRef.current.disconnect();
+        }
+      } catch (e) {
+        // Nodes already disconnected
+      }
+
+      // Connect source -> effect chain -> destination
+      sourceRef.current.connect(effectChain);
+      effectChain.connect(audioContext.destination);
+      effectChainRef.current = effectChain;
+    }
+  }, [audioContext]);
+
   return {
     audioContext,
     isProcessing,
     startProcessing,
-    stopProcessing
+    stopProcessing,
+    connectEffectChain
   };
 }

@@ -23,16 +23,18 @@ export function useAudioEffects(
   selectedEffect: EffectType,
   effectParams: EffectParams,
   masterVolume: number,
-  bypassAll: boolean
+  bypassAll: boolean,
+  connectEffectChain?: (effectChain: AudioNode) => void
 ) {
   const [latency, setLatency] = useState(0);
   const [inputLevel, setInputLevel] = useState(0);
   const [outputLevel, setOutputLevel] = useState(0);
   const nodesRef = useRef<EffectNodes>({});
   const animationRef = useRef<number>();
+  const effectChainRef = useRef<AudioNode | null>(null);
 
   const createEffectChain = useCallback(() => {
-    if (!audioContext) return;
+    if (!audioContext) return null;
 
     // Clear existing nodes
     Object.values(nodesRef.current).forEach(node => {
@@ -46,69 +48,161 @@ export function useAudioEffects(
     });
 
     // Create basic nodes
-    const gainNode = audioContext.createGain();
+    const inputGain = audioContext.createGain();
     const analyserNode = audioContext.createAnalyser();
+    const outputGain = audioContext.createGain();
+    
     analyserNode.fftSize = 2048;
     analyserNode.smoothingTimeConstant = 0.8;
-
-    nodesRef.current = { gainNode, analyserNode };
-
+    
     // Apply master volume
-    gainNode.gain.value = (masterVolume / 100) * 0.8;
+    outputGain.gain.value = (masterVolume / 100) * 0.8;
+    inputGain.gain.value = 1.0;
 
-    // Create effect-specific nodes
+    nodesRef.current = { gainNode: outputGain, analyserNode };
+
+    let effectChain: AudioNode = inputGain;
+    let nextNode: AudioNode = outputGain;
+
+    // Create effect-specific nodes and chain them
     if (!bypassAll && selectedEffect !== 'none') {
       switch (selectedEffect) {
         case 'pitch':
-          // Simple pitch shift using delay and feedback (basic implementation)
+          // Simple pitch shift using delay
           const pitchDelay = audioContext.createDelay(0.1);
-          pitchDelay.delayTime.value = 0.01 + (effectParams.intensity / 1000);
+          const pitchGain = audioContext.createGain();
+          pitchDelay.delayTime.value = 0.005 + (effectParams.intensity / 2000);
+          pitchGain.gain.value = 0.7;
+          
+          inputGain.connect(pitchDelay);
+          pitchDelay.connect(pitchGain);
+          nextNode = pitchGain;
           nodesRef.current.delayNode = pitchDelay;
           break;
 
         case 'reverb':
           // Create convolver for reverb
           const convolver = audioContext.createConvolver();
+          const reverbGain = audioContext.createGain();
+          const dryGain = audioContext.createGain();
+          const wetGain = audioContext.createGain();
+          
           // Create impulse response for reverb
-          const impulseLength = audioContext.sampleRate * (effectParams.rate / 10);
+          const impulseLength = audioContext.sampleRate * (effectParams.rate / 20 + 0.5);
           const impulse = audioContext.createBuffer(2, impulseLength, audioContext.sampleRate);
           
           for (let channel = 0; channel < 2; channel++) {
             const channelData = impulse.getChannelData(channel);
             for (let i = 0; i < impulseLength; i++) {
               const decay = Math.pow(1 - i / impulseLength, 2);
-              channelData[i] = (Math.random() * 2 - 1) * decay * (effectParams.intensity / 100);
+              channelData[i] = (Math.random() * 2 - 1) * decay * (effectParams.intensity / 200);
             }
           }
           
           convolver.buffer = impulse;
+          
+          // Mix dry and wet signals
+          const wetAmount = effectParams.mix / 100;
+          const dryAmount = 1 - wetAmount;
+          
+          dryGain.gain.value = dryAmount;
+          wetGain.gain.value = wetAmount;
+          
+          // Connect the reverb chain
+          inputGain.connect(dryGain);
+          inputGain.connect(convolver);
+          convolver.connect(wetGain);
+          
+          dryGain.connect(reverbGain);
+          wetGain.connect(reverbGain);
+          
+          nextNode = reverbGain;
           nodesRef.current.convolverNode = convolver;
           break;
 
         case 'robot':
-          // Robot effect using ring modulation (simplified)
+          // Robot effect using ring modulation
           const oscillator = audioContext.createOscillator();
           const robotGain = audioContext.createGain();
-          oscillator.frequency.value = effectParams.rate * 2;
-          oscillator.type = 'sawtooth';
-          robotGain.gain.value = effectParams.intensity / 100;
+          const modGain = audioContext.createGain();
+          
+          oscillator.frequency.value = 20 + (effectParams.rate * 3);
+          oscillator.type = 'square';
+          robotGain.gain.value = effectParams.intensity / 200;
+          modGain.gain.value = 0.5;
+          
+          // Connect oscillator to gain control
+          oscillator.connect(robotGain);
+          robotGain.connect(modGain.gain);
+          
+          inputGain.connect(modGain);
           oscillator.start();
+          
+          nextNode = modGain;
+          break;
+
+        case 'speed':
+          // Speed change using pitch shift (simplified)
+          const speedDelay = audioContext.createDelay(0.1);
+          const speedGain = audioContext.createGain();
+          const speedRate = 0.5 + (effectParams.rate / 100);
+          
+          speedDelay.delayTime.value = 0.01 / speedRate;
+          speedGain.gain.value = 0.8;
+          
+          inputGain.connect(speedDelay);
+          speedDelay.connect(speedGain);
+          nextNode = speedGain;
           break;
 
         case 'filter':
           const filter = audioContext.createBiquadFilter();
           filter.type = effectParams.intensity > 50 ? 'highpass' : 'lowpass';
-          filter.frequency.value = 200 + (effectParams.rate * 80);
-          filter.Q.value = effectParams.intensity / 10;
+          filter.frequency.value = 100 + (effectParams.rate * 100);
+          filter.Q.value = Math.max(0.1, effectParams.intensity / 20);
+          
+          inputGain.connect(filter);
+          nextNode = filter;
           nodesRef.current.filterNode = filter;
           break;
+
+        case 'voice-model':
+          // For voice models, we'll apply a simple filter as a placeholder
+          // In a real implementation, this would connect to ML model processing
+          const voiceFilter = audioContext.createBiquadFilter();
+          const voiceGain = audioContext.createGain();
+          
+          voiceFilter.type = 'bandpass';
+          voiceFilter.frequency.value = 800 + (effectParams.rate * 20);
+          voiceFilter.Q.value = 2;
+          voiceGain.gain.value = 1.2;
+          
+          inputGain.connect(voiceFilter);
+          voiceFilter.connect(voiceGain);
+          nextNode = voiceGain;
+          break;
       }
+    } else {
+      // No effect, direct connection
+      nextNode = outputGain;
+    }
+
+    // Connect the analyser and final output
+    if (nextNode !== outputGain) {
+      nextNode.connect(analyserNode);
+      analyserNode.connect(outputGain);
+    } else {
+      inputGain.connect(analyserNode);
+      analyserNode.connect(outputGain);
     }
 
     // Set latency based on effect
     const baseLatency = audioContext.baseLatency * 1000 || 10;
     const effectLatency = selectedEffect !== 'none' ? 15 : 0;
     setLatency(Math.round(baseLatency + effectLatency));
+
+    effectChainRef.current = inputGain;
+    return inputGain;
 
   }, [audioContext, selectedEffect, effectParams, masterVolume, bypassAll]);
 
@@ -134,11 +228,14 @@ export function useAudioEffects(
   }, []);
 
   const applyEffect = useCallback(() => {
-    createEffectChain();
+    const effectChain = createEffectChain();
+    if (effectChain && connectEffectChain) {
+      connectEffectChain(effectChain);
+    }
     if (nodesRef.current.analyserNode) {
       updateLevels();
     }
-  }, [createEffectChain, updateLevels]);
+  }, [createEffectChain, updateLevels, connectEffectChain]);
 
   useEffect(() => {
     if (audioContext) {

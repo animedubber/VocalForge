@@ -80,14 +80,14 @@ export default function VoiceFXStudio() {
     error: micError
   } = useMicrophone();
 
-  const { audioContext, isProcessing, startProcessing, stopProcessing } = useAudioContext();
+  const { audioContext, isProcessing, startProcessing, stopProcessing, connectEffectChain } = useAudioContext();
   
   const { 
     applyEffect, 
     latency, 
     inputLevel, 
     outputLevel 
-  } = useAudioEffects(audioContext, selectedEffect, effectParams, masterVolume, bypassAll);
+  } = useAudioEffects(audioContext, selectedEffect, effectParams, masterVolume, bypassAll, connectEffectChain);
 
   const { 
     canvasRef, 
